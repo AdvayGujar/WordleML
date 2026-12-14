@@ -6,3 +6,13 @@ __pycache__/
 .ipynb_checkpoints/
 .mypy_cache/
 .ruff_cache/
+
+# Obsidian: keep vault settings, ignore per-user layout and caches
+**/.obsidian/workspace.json
+**/.obsidian/workspace-mobile.json
+**/.obsidian/cache
+**/.trash/
+
+# The course textbook is a large scanned PDF; it is referenced in place.
+references/*.pdf
+references/LOCAL_PATHS.md
