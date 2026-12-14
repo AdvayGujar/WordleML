@@ -3,13 +3,30 @@
 ## What this project is
 
 A Machine Learning course project: measure how well different ML techniques solve Wordle
-under one shared, honest evaluation protocol. The game engine is a snake_case port of the
-personal Wordle project at `../Wordle`; that repository is the reference and must not be
-modified from here.
+under one shared, honest evaluation protocol.
 
 The engine is not the experiment. The experiment is the choice of features, model, and
 guess-selection strategy. Every method is scored by playing the same held-out secrets
 through the same harness, so a table row is comparable to every other row.
+
+The engine is self-contained. Its rules are pinned by the tests in `tests/`; there is no
+upstream repository to compare against.
+
+## Start here
+
+Read the vault for the area you are about to touch. The vaults explain how the code works
+and why; this file is the contract.
+
+| Area | Vault | Read first |
+|---|---|---|
+| Whole project | `doc/` | `doc/00 Index.md` |
+| Game engine | `wordle/doc/` | `wordle/doc/00 Index.md` |
+| Experiment protocol | `ml/doc/` | `ml/doc/00 Index.md` |
+| One ML implementation | `ml/implementations/<name>/doc/` | its `00 Index.md` |
+
+Also read `doc/FAILURES.md` if it exists (this project uses `doc/`, singular). Before
+writing any formula, read the implementation's `01 Math.md` and the textbook section it
+cites.
 
 ## Commands
 
@@ -29,13 +46,58 @@ file paths, so package imports resolve.
 
 ## Layout
 
-| Path | What it holds |
-|---|---|
-| `data/` | `words.txt` (14,855 legal guesses), `answers.txt` (2,315 secrets). Read-only. |
-| `wordle/` | Game engine: rules, vocabulary, feedback table, game loop, encoders, dataset generators. |
-| `ml/` | Experiment protocol: shared constants, splits, evaluation harness, reference baselines. New algorithms go here. |
-| `tests/` | Engine and protocol tests. New behaviour needs a test. |
-| `scripts/` | Runnable experiment entry points. |
+```
+WordleML/
+├── AGENTS.md
+├── README.md
+├── data/                          # read-only word lists
+│   ├── words.txt                  # 14,855 legal guesses
+│   └── answers.txt                # 2,315 possible secrets
+├── doc/                           # PROJECT VAULT (Obsidian): the whole experiment
+│   ├── 00 Index.md
+│   ├── 01 Project overview.md
+│   ├── 02 Evaluation protocol.md
+│   ├── 03 Baselines.md
+│   ├── 04 Textbook.md
+│   ├── 05 Vault conventions.md
+│   ├── 06 Glossary.md
+│   └── 07 Roadmap.md
+├── references/                    # textbook pointer; the book is not vendored
+├── wordle/                        # GAME ENGINE (rules only, no ML)
+│   ├── doc/                       # engine vault
+│   ├── feedback.py
+│   ├── feedback_table.py
+│   ├── vocabulary.py
+│   ├── game.py
+│   ├── features.py
+│   └── dataset.py
+├── ml/                            # COMMON EXPERIMENT ARCHITECTURE
+│   ├── doc/                       # protocol vault
+│   ├── config.py                  # split sizes, seed, game rules
+│   ├── splits.py                  # train / validation / held-out
+│   ├── evaluation.py              # one harness, one score format
+│   ├── baselines.py               # the reference pickers
+│   └── implementations/           # ONE FOLDER PER ML TECHNIQUE
+│       ├── __init__.py            # package marker; imports nothing
+│       └── <technique>/
+│           ├── __init__.py        # exposes the picker / ranker
+│           ├── <code>.py
+│           └── doc/               # implementation vault
+│               ├── 00 Index.md
+│               ├── 01 Math.md
+│               ├── 02 Code.md
+│               └── 03 Findings.md
+├── scripts/                       # runnable experiment entry points
+└── tests/                         # engine and protocol tests
+```
+
+The three layers are deliberately separate:
+
+- `wordle/` is the game. It knows the rules and nothing about learning.
+- `ml/` is the shared protocol. It knows the split, the harness, and the baselines, and
+  nothing about any particular technique.
+- `ml/implementations/<technique>/` is one experiment. It may import from `wordle/` and
+  `ml/`, and it must not change either.
 
 The picker interface is the one seam every method plugs into:
 
@@ -45,6 +107,94 @@ def picker(history):          # history = [(guess, pattern), ...] in play order
 ```
 
 A picker never receives the secret. `check_guess` rejects an illegal word loudly.
+
+## The textbook is the only source of math
+
+Every method is **book-first**: its `01 Math.md` reproduces the relevant definitions,
+objective, and update equations from the textbook, with the chapter, section, equation,
+and page, before any implementation code is written.
+
+The book:
+
+> Mohammed J. Zaki and Wagner Meira, Jr. *Data Mining and Machine Learning: Fundamental
+> Concepts and Algorithms*, 2nd edition. Cambridge University Press, March 2020.
+> ISBN 978-1108473989.
+
+The book is not vendored. The committed notes cite it by chapter, section, equation, and
+page, so they do not depend on a local file being present.
+
+If this checkout has `references/LOCAL_PATHS.md`, it records the path on this machine. That
+file is gitignored. Forkers can create it from `references/LOCAL_PATHS.example.md`, or use
+their own copy. The book's official site hosts the same second edition online at
+<https://dataminingbook.info/book_html/>; the printed chapter/section/page is the citation
+in either case.
+
+Rules:
+
+- Cite as `[DMML 2e §19.2, p. 487]` in the vault and in the code that implements the
+  formula.
+- Define every symbol in `01 Math.md` before using it in code.
+- Applying a book formula to Wordle evidence is expected. The formula is the book's; the
+  mapping from `(guess, pattern)` history to the book's variables is an application step.
+  Label it as an adaptation, not as book math.
+- If the book does not cover the technique, stop and ask before using another source.
+  Blogs, papers, and library documentation are not a substitute for the book.
+
+`doc/04 Textbook.md` holds the full table of contents and the technique-to-chapter map.
+
+## Knowledge vaults
+
+Each part of the repository has an Obsidian vault. A vault is a folder containing
+`.obsidian/`; open the folder itself as a vault. The vaults are separate, so a wiki link
+does not cross a vault boundary -- refer to another vault's file by its repository path in
+backticks.
+
+| Vault | Explains |
+|---|---|
+| `doc/` | The project: question, protocol, baselines, textbook, glossary, roadmap |
+| `wordle/doc/` | The engine: feedback rules, table, game loop, encoders, datasets |
+| `ml/doc/` | The common architecture: constants, split, harness, baselines, how to add a method |
+| `ml/implementations/<name>/doc/` | One method: its math, its code, its findings |
+
+Every vault has a `00 Index.md` that maps its notes. A note explains one concept and links
+its neighbours; it does not restate `AGENTS.md`.
+
+### Required notes in an implementation vault
+
+- `00 Index.md` -- the question the method answers, status, and links to the other notes.
+- `01 Math.md` -- the book's math, book-first, with citations; written before the code.
+- `02 Code.md` -- file map, data flow, the function that implements each formula, and the
+  invariants the tests pin.
+- `03 Findings.md` -- validation runs and tables, what failed and why, and the final
+  held-out run when it happens. A held-out number is recorded once, not iterated on.
+
+### Building a new implementation vault
+
+1. Create `ml/implementations/<technique>/` with an `__init__.py` and its `doc/` vault.
+2. Create `<new vault>/.obsidian/app.json`. Copy the settings from an existing vault so
+   link behaviour and attachment handling match.
+3. Write `00 Index.md`: state the question and list the notes you are about to write.
+4. Write `01 Math.md` from the textbook, with citations. Do not write implementation code
+   until the objective and update rule are written.
+5. Implement the picker, then write `02 Code.md` mapping each formula to its function.
+6. Run on validation, record every run in `03 Findings.md`, then run held-out once and
+   record that table separately.
+7. Link the new vault from `ml/doc/05 Textbook map.md` and from `doc/07 Roadmap.md`.
+
+The detailed template, including the note headings, is
+`ml/doc/04 Adding an implementation.md`.
+
+A vault is complete when a session that reads only the vault can state the method's
+question, the book section its math comes from, where the code lives, and the latest
+validation result.
+
+Obsidian conventions:
+
+- Notes are Markdown. Math is LaTeX: `$...$` inline, `$$...$$` for a display equation.
+- Use wiki links (`[[01 Math]]`) inside one vault and repository paths across vaults.
+- Commit `.obsidian/app.json`; never commit `.obsidian/workspace.json`, caches, or
+  `.trash/`.
+- Keep the PDF and other large reference files out of the vaults.
 
 ## The evaluation protocol
 
@@ -69,12 +219,11 @@ fixed.
 ## Conventions
 
 - Python 3.12, `snake_case` everywhere. Classes are `PascalCase`; constants are
-  `UPPER_CASE`. No `camelCase` -- this port deliberately differs from `../Wordle` here.
+  `UPPER_CASE`. No `camelCase`.
 - Package-absolute imports (`from wordle.game import ...`, `from ml.splits import ...`).
   Run from the repository root.
-- Keep engine behaviour identical to upstream. If a rule changes, update the tests and
-  re-run the parity check against `../Wordle`; a silent rule change invalidates every
-  earlier number.
+- The engine rules are fixed. If a rule changes, update the tests and the engine vault
+  together; a silent rule change invalidates every earlier number.
 - `feedback()` is the source of truth. `feedback_table()` is a cached accelerator and must
   agree with it; the tests pin that agreement. Do not "optimise" the rules into the table.
 - `feedback_table()` is a 2,315 x 2,315 uint8 array (~5.4 MB) built lazily and cached.
@@ -116,33 +265,38 @@ fixed.
   run is not evidence.
 - If a command cannot be run, say so explicitly rather than implying success.
 - When an approach fails twice, stop. Write the attempt, the failure, the cause, and the
-  alternative to `docs/FAILURES.md`, then take the documented alternative.
+  alternative to `doc/FAILURES.md`, then take the documented alternative.
 
 ## Commits
 
 - One concern per commit; the message says what changed and why.
-- Never add AI attribution: no `Co-Authored-By:` trailer, no "Generated with" line, no
-  model or tool name in the message.
-- The author and committer stay the configured user identity. Do not pass `--author` or set
-  `GIT_AUTHOR_*` / `GIT_COMMITTER_*`.
+- Commit as the repository owner: the author and committer are `git config user.name` and
+  `git config user.email`. Do not pass `--author` or set `GIT_AUTHOR_*` /
+  `GIT_COMMITTER_*`.
+- The message carries no attribution: no `Co-Authored-By:` trailer, no "Generated with"
+  line, and no model, tool, or agent name. The trailer block stays empty.
 - Do not delete files, force-push, rewrite history, or run destructive commands without
   asking.
 
-## Adding an algorithm
+## Adding an implementation
+
+The full recipe is `ml/doc/04 Adding an implementation.md`. The short version:
 
 1. State the question the method answers (e.g. "which guess maximises expected information
    about the secret?"), not just the technique.
-2. Put it in a new `ml/<topic>.py` module: `information.py`, `trees.py`, `regression.py`,
-   `clustering.py`. Keep data prep in `wordle/`.
+2. Create `ml/implementations/<technique>/` and its `doc/` vault. Write `01 Math.md` from
+   the textbook before writing code.
 3. Import split sizes, seeds, and game constants from `ml/config.py`. Do not restate them.
-4. Expose it as a picker or as a ranking function that a small picker wraps.
+4. Expose the method as a picker, or as a ranking function that a small picker wraps.
 5. Add unit tests for the calculation and one test that the picker always returns a legal
-   guess.
-6. Tune on validation. Then run the held-out evaluation once and paste the harness table
-   into `README.md`.
+   guess. Run `pytest`.
+6. Tune on validation and record every run in `03 Findings.md`.
+7. Run the held-out evaluation once, record that table in `03 Findings.md`, and paste it
+   into `README.md`. Link the vault from `ml/doc/05 Textbook map.md`.
 
-Done means: `pytest` is green, the baseline report still runs, and every reported number
-came from `evaluate_picker` on the documented split.
+Done means: `pytest` is green, the baseline report still runs, the picker is legal on
+every turn, every reported number came from `evaluate_picker` on the documented split, and
+the implementation vault explains the math, the code, and the findings.
 
 ## Skills
 

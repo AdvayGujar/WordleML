@@ -20,7 +20,11 @@ data/
 ├── words.txt          # 14,855 legal guesses
 └── answers.txt        # 2,315 possible secrets
 
+doc/                   # project Obsidian vault: overview, protocol, textbook, roadmap
+references/            # textbook pointer; the book is not vendored
+
 wordle/                # the game engine (rules, no ML)
+├── doc/               # engine Obsidian vault
 ├── feedback.py        # feedback() and candidates_matching()
 ├── feedback_table.py  # cached 2,315 x 2,315 feedback codes + fast filtering
 ├── vocabulary.py      # word lists + word <-> index mapping
@@ -28,15 +32,31 @@ wordle/                # the game engine (rules, no ML)
 ├── features.py        # evidence -> numeric feature vector
 └── dataset.py         # simulated games -> (X, y), with non-leaking splits
 
-ml/                    # the experiment protocol
+ml/                    # the shared experiment architecture
+├── doc/               # protocol Obsidian vault
 ├── config.py          # split sizes, seed, game rules -- the single source of truth
 ├── splits.py          # train / validation / held-out, plus the leakage guard
 ├── evaluation.py      # one harness: play a picker, score it, format the table
-└── baselines.py       # the reference pickers a new method must beat
+├── baselines.py       # the reference pickers a new method must beat
+└── implementations/   # one folder per technique
+    └── <name>/
+        ├── __init__.py
+        ├── <code>.py
+        └── doc/       # implementation vault: math, code, findings
 
 tests/                 # 214 tests covering the engine and the protocol
 scripts/               # runnable experiments (`python -m scripts.<name>`)
 ```
+
+## Documentation
+
+Each part of the repository has an Obsidian vault: `doc/` for the project, `wordle/doc/`
+for the engine, `ml/doc/` for the shared protocol, and `ml/implementations/<name>/doc/`
+for one method. Open the folder itself as a vault. Start at `doc/00 Index.md`.
+
+An implementation's math comes from Zaki & Meira (2nd ed.), cited by chapter, section,
+equation, and page. The book is not vendored; `doc/04 Textbook.md` records the citation and
+the technique-to-chapter map.
 
 ## Setup
 
@@ -109,17 +129,19 @@ to clear that bar, not the 0% of a policy that ignores the feedback.
 
 The engine and the protocol are ready; the algorithms are the work. A clean split:
 
-| Technique | New module | The question it answers |
+| Technique | Implementation folder | The question it answers |
 |---|---|---|
-| Information theory | `ml/information.py` | Which guess maximally reduces uncertainty about the secret? Entropy, expected remaining candidates, information gain. |
-| Decision trees | `ml/trees.py` | Can a tree learn candidate consistency or a guess ranking from letter/colour features? Which features matter? |
-| Regression | `ml/regression.py` | Can a model predict a guess's expected quality (remaining candidates, entropy) from word-level features, and rank guesses with it? |
-| Clustering | `ml/clustering.py` | Do answers form clusters by feedback signature or letter makeup, and does a cluster representative make a good guess? |
-| Supervised classification | `ml/classification.py` | Can a model score "is this candidate consistent?" better than the rule alone? Use `generate_class_complete`. |
+| Information theory | `ml/implementations/information/` | Which guess maximally reduces uncertainty about the secret? Entropy, expected remaining candidates, information gain. |
+| Decision trees | `ml/implementations/trees/` | Can a tree learn candidate consistency or a guess ranking from letter/colour features? Which features matter? |
+| Regression | `ml/implementations/regression/` | Can a model predict a guess's expected quality (remaining candidates, entropy) from word-level features, and rank guesses with it? |
+| Clustering | `ml/implementations/clustering/` | Do answers form clusters by feedback signature or letter makeup, and does a cluster representative make a good guess? |
+| Supervised classification | `ml/implementations/classification/` | Can a model score "is this candidate consistent?" better than the rule alone? Use `generate_class_complete`. |
 
-Each new module should expose a picker (or a ranking function a small picker wraps), import
-the shared constants from `ml/config.py`, and be measured through the harness. Tune on
-validation; report the held-out run once.
+Each new implementation should expose a picker (or a ranking function a small picker
+wraps), import the shared constants from `ml/config.py`, and be measured through the
+harness. It also gets a vault holding its math, code explanation, and findings, as
+described in `ml/doc/04 Adding an implementation.md`. Tune on validation; report the
+held-out run once.
 
 ## Engine guarantees
 
@@ -130,11 +152,4 @@ validation; report the held-out run once.
 - `Dataset.width` is derived from the stored recipe (encoder, rounds, letter mode), so a
   train/solve width mismatch is caught rather than silently misread.
 - The answer split is held out in code: `ml/splits.py` can assert non-overlap.
-
-## Provenance
-
-The engine is a snake_case port of the personal Wordle project at `../Wordle` (attempts 1-3
-are documented there). The port was verified byte-identical to the original on the feedback
-table, both letter-aware encoders, and all three dataset generators (`generate`,
-`generate_variable`, `generate_class_complete`). Only the naming style and the project
-packaging changed.
+- The engine is self-contained; the tests and `wordle/doc/` are the record of the rules.
