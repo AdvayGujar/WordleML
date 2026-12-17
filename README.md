@@ -93,6 +93,29 @@ Measure the reference baselines on all 400 held-out secrets:
 .venv/bin/python -m scripts.baseline_report --games 100   # quicker look
 ```
 
+## Play Wordle
+
+Terminal game with the entropy solver's suggestion each turn:
+
+```bash
+.venv/bin/python -m scripts.play_wordle
+.venv/bin/python -m scripts.play_wordle --auto --seed 42
+```
+
+Graphic version in a live Manim OpenGL window (system Cairo/Pango required; on macOS:
+`brew install cairo pango pkg-config`):
+
+```bash
+.venv/bin/manim render --renderer=opengl -l scripts/play_wordle_manim.py PlayWordle
+```
+
+The board is in the centre. Type a five-letter word and press Enter, Backspace to delete,
+`R` after a game ends to start a new game, or Esc to quit. The left panel lists the top 10
+viable guesses and their expected bits. Each played row shows the guess's expected bits
+before the guess on its left (hypothetical max/average) and the actual bits from the
+observed feedback on its right. Set `WORDLE_SECRET=tares` or `WORDLE_SEED=42` to reproduce
+a secret.
+
 ## The evaluation protocol
 
 The constants live in `ml/config.py`; the split lives in `ml/splits.py`.

@@ -1,5 +1,6 @@
 # Python 3.12 (see README for the venv command)
 joblib==1.6.0
+manim==0.22.1
 matplotlib==3.11.2
 numpy==2.5.5
 pandas==3.1.2

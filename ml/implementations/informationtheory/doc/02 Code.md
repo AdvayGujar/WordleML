@@ -13,10 +13,13 @@ tags: [code, information-theory]
 | `ml/implementations/informationtheory/first_guess_entropy.py` | CLI printing the top 10 first guesses by entropy |
 | `scripts/play_wordle.py` | Version 1: game selects secret, shows entropy suggestion, accepts Enter/typed guess; `--auto` lets solver play |
 | `scripts/wordle_assistant.py` | Version 2: no secret; suggests guess, reads fed-back pattern, suggests next guess |
+| `scripts/play_wordle_manim.py` | Graphic version: Manim OpenGL live Wordle board, top-10 ranking, and per-row expected/actual bits |
+| `scripts/wordle_manim_logic.py` | Pure game state and bit calculations for the graphic version; parallel opening ranking |
 | `tests/test_informationtheory.py` | Formula and picker tests on a small legal vocabulary |
 | `tests/test_informationtheory_all_words.py` | All 14,855-legal-secret benchmark pinned to the measured win/loss distribution |
 | `tests/test_play_wordle.py` | Terminal game formatting, guided suggestion, win/loss, and picker integration tests |
 | `tests/test_wordle_assistant.py` | Pattern parsing and feedback-assistant loop tests |
+| `tests/test_play_wordle_manim.py` | Graphic-game state, expected/actual bits, ranking, and parallel score agreement tests |
 
 The engine and shared protocol are not modified.
 
@@ -54,6 +57,26 @@ frozen `(vocabulary, history)` and by viable word tuple.
 - The picker returns a legal word from the supplied vocabulary for empty and non-empty
   histories.
 - `entropy_scores` returns a copy, so a caller cannot mutate the cached array.
+
+## Graphic play scene
+
+`scripts/play_wordle_manim.py` runs an interactive OpenGL scene
+(`manim render --renderer=opengl -l scripts/play_wordle_manim.py PlayWordle`) backed by
+`scripts/wordle_manim_logic.py`.
+
+- Left panel: top 10 viable words by expected entropy over the current viable words,
+  same ranking and alphabetical tie-break as `best_guess`.
+- Left of each played row: the guessed word's expected bits before the guess (its
+  self-excluding entropy over the viable words in force before that feedback).
+- Right of each played row: actual bits from the observed pattern,
+  $\log_2(1/P_g(p))$ under the same uniform prior, with an all-green win resolving
+  $\log_2(n)$ bits (the remaining uncertainty).
+- Opening top-10 preload: `wordle_manim_logic._parallel_entropy_scores` threads the
+  vectorised guess blocks of the same entropy computation (about 5 s instead of ~19 s);
+  tests pin it equal to `entropy_scores`. The solver module is unchanged.
+- The opening ranking is allowed to compute while the board accepts guesses: expected
+  bits for a single guess are computed directly from `feedback` (about 0.02 s), so input
+  never blocks on the full 14,855-word matrix.
 
 ## Cost and caching
 

@@ -29,7 +29,7 @@ results.
 |---|---|
 | `01 Math.md` | Written |
 | Solver implementation | Implemented |
-| Unit tests | Passing (`tests/test_informationtheory.py`, `tests/test_informationtheory_all_words.py`) |
+| Unit tests | Passing (`tests/test_informationtheory.py`, `tests/test_informationtheory_all_words.py`, `tests/test_play_wordle_manim.py`) |
 | Validation (200 secrets) | 97.5% win rate, 4.24 mean guesses overall |
 | Held-out run | 95.0% win rate, 4.29 mean guesses overall; reported once |
 | All-words benchmark (14,855 secrets) | 90.54% win rate, 4.264 mean on wins, 4.428 overall (loss = 6) |
@@ -41,15 +41,20 @@ results.
 .venv/bin/python -m scripts.play_wordle
 .venv/bin/python -m scripts.play_wordle --auto --seed 42
 .venv/bin/python -m scripts.wordle_assistant
-.venv/bin/python -m pytest -q tests/test_informationtheory.py tests/test_play_wordle.py tests/test_wordle_assistant.py
+.venv/bin/manim render --renderer=opengl -l scripts/play_wordle_manim.py PlayWordle
+.venv/bin/python -m pytest -q tests/test_informationtheory.py tests/test_play_wordle.py tests/test_wordle_assistant.py tests/test_play_wordle_manim.py
 ```
 
-There are two terminal versions:
+There are two terminal versions and one graphic version:
 
 - `scripts.play_wordle`: the game picks a secret and prints the entropy solver's best
   next guess; press Enter to accept it, type another legal word, or `quit`.
 - `scripts.wordle_assistant`: no secret is selected; the solver prints its best next
   guess and you feed back the five-colour pattern to get the following guess.
+- `scripts.play_wordle_manim`: a live Manim window for playing by keyboard; the left
+  panel shows the top 10 next guesses with expected bits, and each played row shows the
+  guessed word's expected bits before the guess (left) and actual bits from the observed
+  feedback (right).
 
 The solver picker is:
 
