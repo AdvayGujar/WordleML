@@ -9,14 +9,14 @@ code is finished.
 
 | Implementation | Question | Book section | Equations | Page | Vault | Status |
 |---|---|---|---|---|---|---|
-| Information theory | Which guess maximally reduces uncertainty? | Ch 19, §19.2 (entropy, information gain) | to record | 487 | `ml/implementations/information/doc/` | Not started |
+| Information theory | Which guess maximally reduces uncertainty? | Ch 19, §19.2 (entropy, information gain) | Eq. 19.3, Eq. 18.2 | 487 | `ml/implementations/informationtheory/doc/` | Reported |
 | Decision trees | Can a tree rank guesses or learn consistency? | Ch 19 | to record | 483 | `ml/implementations/trees/doc/` | Not started |
 | Regression | Can word features predict a guess's expected quality? | Ch 23-24, 27 | to record | 589 | `ml/implementations/regression/doc/` | Not started |
 | Clustering | Do answers form useful clusters and representatives? | Ch 13-17 | to record | 334 | `ml/implementations/clustering/doc/` | Not started |
 | Classification | Can a model score candidate consistency better than the rule? | Ch 18, 22 | to record | 469 | `ml/implementations/classification/doc/` | Not started |
 
-Status values: `Not started` -> `Math written` -> `Implemented` -> `Validated` ->
-`Reported`. `Reported` means the held-out table is in `README.md`.
+Status values: `Not started` -> `Researching` -> `Math written` -> `Implemented` ->
+`Validated` -> `Reported`. `Reported` means the held-out table is in `README.md`.
 
 ## Rules
 

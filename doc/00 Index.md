@@ -21,5 +21,6 @@ Code-level vaults (each is a separate Obsidian vault; open the folder itself):
 - `wordle/doc/` -- the game engine
 - `ml/doc/` -- the common experiment architecture
 - `ml/implementations/<name>/doc/` -- one ML method
+- `ml/implementations/informationtheory/doc/` -- information theory (research notes)
 
 The failure log, when one exists, is `doc/FAILURES.md`.
